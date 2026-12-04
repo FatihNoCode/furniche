@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furniche — Aura chair</title>
+<meta name="description" content="Furniche makes solid wood and upholstered furniture to order, one maker per piece. Walk around the Aura lounge chair.">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js" } }</script>
+</head>
+<body>
+<a class="skip" href="#collection">Skip to the collection</a>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader__mark">
+    <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 27V12a10 10 0 0 1 20 0v15" /><path d="M7 27v-7h10v7" /></svg>
+    <span>furniche</span>
+  </div>
+  <div class="loader__bar"><span id="loaderBar"></span></div>
+  <p class="loader__txt" id="loaderTxt">Preparing the showroom</p>
+</div>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="Furniche, back to top">
+    <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 27V12a10 10 0 0 1 20 0v15" /><path d="M7 27v-7h10v7" /></svg>
+    <span>furniche</span>
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#collection">Collection</a>
+    <a href="#room">Rooms</a>
+    <a href="#materials">Materials</a>
+    <a href="#atelier">Atelier</a>
+    <a href="#showrooms">Showrooms</a>
+  </nav>
+  <div class="nav__right">
+    <a class="nav__visit" href="#showrooms">Book a visit</a>
+    <button class="nav__bag" id="bagBtn" aria-haspopup="dialog" aria-controls="drawer">Bag <span class="nav__count" id="bagCount">0</span></button>
+    <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="mnav">Menu</button>
+  </div>
+  <div class="nav__progress" aria-hidden="true"><span id="navProgress"></span></div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label="Mobile">
+  <a href="#collection">Collection</a>
+  <a href="#room">Rooms</a>
+  <a href="#materials">Materials</a>
+  <a href="#atelier">Atelier</a>
+  <a href="#showrooms">Showrooms</a>
+  <a href="#services">Delivery and care</a>
+</nav>
+
+<main id="top">
+  <!-- Scroll-driven tour: the page scrolls, the camera walks around the chair. -->
+  <section class="stage" id="aura" aria-label="The Aura lounge chair, scroll to walk around it">
+    <div class="stage__pin" id="pin">
+      <div class="stage__arch" id="arch" aria-hidden="true"></div>
+      <canvas id="gl" aria-label="3D view of the Aura lounge chair" role="img"></canvas>
+      <svg class="dims" id="dims" aria-hidden="true"></svg>
+      <div class="hots" id="hots" aria-hidden="true"></div>
+
+      <article class="ch ch--intro" data-ch="0">
+        <p class="ch__kicker">New in the Aura collection</p>
+        <h1>Aura lounge&nbsp;chair</h1>
+        <p class="ch__lead">Black walnut, wool bouclé and solid brass. Made to order by one maker in our Porto workshop.</p>
+        <div class="ch__cta">
+          <button class="btn" data-goto="6">Configure yours</button>
+          <a class="btn btn--ghost" href="#collection">See the collection</a>
+        </div>
+        <p class="ch__price">From <span class="num">€3,480</span> · ships in 12–14 weeks</p>
+      </article>
+
+      <article class="ch" data-ch="1">
+        <p class="ch__kicker">Upholstery</p>
+        <h2>Wool bouclé with a deep, even loop.</h2>
+        <p>Woven in northern Italy from 86% wool and 14% linen, and rated to 60,000 rubs. The texture you feel on the first day is the one you feel in year twenty.</p>
+      </article>
+
+      <article class="ch" data-ch="2">
+        <p class="ch__kicker">Frame</p>
+        <h2>Arms shaped from a single board of walnut.</h2>
+        <p>Both arms come from one board, so the grain runs unbroken from front to back. They are shaped by hand and finished in hardwax oil that deepens with use.</p>
+      </article>
+
+      <article class="ch ch--right" data-ch="3">
+        <p class="ch__kicker">Back</p>
+        <h2>A moulded shell that follows your spine.</h2>
+        <p>Eleven layers of walnut are pressed over a curved form and left to set for a week. The shell carries the cushion and gives the chair its outline from behind.</p>
+      </article>
+
+      <article class="ch" data-ch="4">
+        <p class="ch__kicker">Details</p>
+        <h2>Brass feet and pegged joints. No visible screws.</h2>
+        <p>Every joint is mortise and tenon, glued and pegged. Solid brass sabots keep the legs off damp floors and darken gently over the years.</p>
+      </article>
+
+      <article class="ch" data-ch="5">
+        <p class="ch__kicker">Dimensions</p>
+        <h2>Generous, not oversized.</h2>
+        <p>Deep enough to tuck your feet up, compact enough for a reading corner.</p>
+        <dl class="specs">
+          <div><dt>Width</dt><dd id="dimW" class="num">78 cm</dd></div>
+          <div><dt>Depth</dt><dd id="dimD" class="num">84 cm</dd></div>
+          <div><dt>Height</dt><dd id="dimH" class="num">85 cm</dd></div>
+          <div><dt>Seat height</dt><dd id="dimS" class="num">42 cm</dd></div>
+          <div><dt>Weight</dt><dd class="num">16 kg</dd></div>
+        </dl>
+      </article>
+
+      <aside class="ch ch--right cfg" data-ch="6" aria-label="Configure the Aura lounge chair">
+        <div class="cfg__head">
+          <h2>Make it yours</h2>
+          <p class="cfg__price num" id="cfgPrice">€3,480</p>
+        </div>
+        <fieldset>
+          <legend>Upholstery <span id="fabricName">Ivory bouclé</span></legend>
+          <div class="sw" id="fabricOpts"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Frame <span id="woodName">Black walnut</span></legend>
+          <div class="sw" id="woodOpts"></div>
+        </fieldset>
+        <dl class="cfg__facts">
+          <div><dt>Lead time</dt><dd>12–14 weeks, made to order</dd></div>
+          <div><dt>Delivery</dt><dd>Free, two-person, room of choice</dd></div>
+        </dl>
+        <button class="btn btn--wide" id="addAura">Add to bag</button>
+        <p class="cfg__drag">Drag the chair to turn it</p>
+      </aside>
+
+      <nav class="rail" aria-label="Tour chapters"><ol id="rail"></ol></nav>
+      <div class="hint" id="hint" aria-hidden="true"><span></span>Scroll to walk around the chair</div>
+    </div>
+  </section>
+
+  <section class="values" aria-label="What comes with every piece">
+    <ul class="wrap values__list">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10a8 8 0 0 1 16 0v11M4 21h16" /></svg>
+        <strong>Made to order</strong><span>Built for you in Porto, never warehoused.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h12v10H2zM14 10h4l4 4v3h-8" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+        <strong>White-glove delivery</strong><span>Two people, to the room of your choice.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+        <strong>Ten-year warranty</strong><span>On every frame, joint and fixing.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15" /><path d="M5 19l7-7" /></svg>
+        <strong>Traceable timber</strong><span>FSC-certified, logged and air-dried.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="band" id="collection">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>The collection</h2>
+        <p>Six pieces designed to sit together, and made to be handed down.</p>
+      </header>
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band band--plaster" id="room">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Shop the living room</h2>
+        <p>Every piece in this room is in the collection. Select a marker to see it.</p>
+      </header>
+      <div class="room__scroll">
+        <div class="room__frame" id="roomFrame">
+          <img id="roomImg" alt="A living room with the Mira sofa, Plinth coffee table, Aura chair, Orb side table, Halo floor lamp and Lune pouf">
+          <div id="roomHots"></div>
+        </div>
+      </div>
+      <div class="room__foot">
+        <ul class="room__list" id="roomList"></ul>
+        <div class="room__total">
+          <span>Room total <strong class="num" id="roomTotal"></strong></span>
+          <button class="btn" id="roomAdd">Add the room to bag</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="materials">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Eight materials, nothing else</h2>
+        <p>A short list of materials that age well, can be repaired, and can be traced to where they came from.</p>
+      </header>
+      <ul class="mats" id="mats"></ul>
+      <button class="btn btn--ghost" data-toast="swatches">Order a free swatch box</button>
+    </div>
+  </section>
+
+  <section class="band band--plaster" id="atelier">
+    <div class="wrap atelier">
+      <figure class="atelier__img"><img id="atelierImg" alt="Close-up of the Aura chair, where the walnut arm meets the front leg"></figure>
+      <div class="atelier__copy">
+        <h2>One maker, start to finish.</h2>
+        <p>Every Furniche piece is built by a single craftsperson in our Porto workshop. They choose the boards, cut the joints, sew the cushions and sign the underside. It takes longer. That is the point.</p>
+        <div class="gantt" role="table" aria-label="Fourteen weeks from order to delivery">
+          <div class="gantt__row" role="row"><span role="rowheader">Selecting boards</span><i role="cell" style="--s:1;--e:2" aria-label="Week 1"></i></div>
+          <div class="gantt__row" role="row"><span role="rowheader">Shaping and joinery</span><i role="cell" style="--s:2;--e:7" aria-label="Weeks 2 to 6"></i></div>
+          <div class="gantt__row" role="row"><span role="rowheader">Upholstery</span><i role="cell" style="--s:7;--e:11" aria-label="Weeks 7 to 10"></i></div>
+          <div class="gantt__row" role="row"><span role="rowheader">Oil and cure</span><i role="cell" style="--s:11;--e:13" aria-label="Weeks 11 to 12"></i></div>
+          <div class="gantt__row" role="row"><span role="rowheader">Delivery</span><i role="cell" style="--s:13;--e:15" aria-label="Weeks 13 to 14"></i></div>
+          <div class="gantt__axis" aria-hidden="true"><span>Week 1</span><span>7</span><span>14</span></div>
+        </div>
+        <dl class="facts">
+          <div><dt class="num">14</dt><dd>weeks from order to your door</dd></div>
+          <div><dt class="num">1</dt><dd>maker signs each piece</dd></div>
+          <div><dt class="num">10</dt><dd>year frame warranty</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="services">
+    <div class="wrap">
+      <header class="sec-head"><h2>Looked after for as long as you own it</h2></header>
+      <div class="services">
+        <article><h3>White-glove delivery</h3><p>Two people bring it to the room you choose, unpack it and place it. We take the packaging back and reuse it.</p></article>
+        <article><h3>Trade programme</h3><p>Trade pricing, sample loans and one named contact for architects and interior designers.</p></article>
+        <article><h3>Care and repair</h3><p>Re-oiling, re-upholstery and spare parts for the life of the piece, done in the workshop that made it.</p></article>
+        <article><h3>Free swatches</h3><p>Up to eight fabric and timber samples, posted within two working days.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--plaster" id="showrooms">
+    <div class="wrap shows">
+      <div class="shows__copy">
+        <h2>Visit a showroom</h2>
+        <p>Sit in everything, bring your own fabric samples and stay for coffee. Private appointments are available outside opening hours.</p>
+        <button class="btn" data-toast="booking">Book an appointment</button>
+      </div>
+      <ul class="shows__list">
+        <li><h3>Porto</h3><p>Miguel Bombarda quarter</p><p class="muted">Tue–Sat, 10:00–19:00</p></li>
+        <li><h3>Copenhagen</h3><p>Frederiksstaden</p><p class="muted">Tue–Sat, 11:00–18:00</p></li>
+        <li><h3>London</h3><p>Clerkenwell</p><p class="muted">Mon–Sat, 10:00–18:00</p></li>
+        <li><h3>New York</h3><p>SoHo</p><p class="muted">Wed–Sun, 11:00–19:00</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band letters">
+    <div class="wrap letters__grid">
+      <div>
+        <h2>Letters from the workshop</h2>
+        <p>One email a month: new pieces, the people who make them, and early access to sample sales.</p>
+      </div>
+      <form id="newsForm" novalidate>
+        <label class="vh" for="email">Email address</label>
+        <div class="letters__row">
+          <input id="email" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
+          <button class="btn" type="submit">Subscribe</button>
+        </div>
+        <p class="form-msg" id="newsMsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="logo" href="#top"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M2 27V12a10 10 0 0 1 20 0v15" /><path d="M7 27v-7h10v7" /></svg><span>furniche</span></a>
+        <p>Furniture made to order, one maker per piece.</p>
+      </div>
+      <div><h3>Shop</h3><ul><li><a href="#collection">Seating</a></li><li><a href="#collection">Tables</a></li><li><a href="#collection">Lighting</a></li><li><a href="#collection">Storage</a></li><li><a href="#materials">Swatches</a></li></ul></div>
+      <div><h3>Help</h3><ul><li><a href="#services">Delivery</a></li><li><a href="#services">Returns</a></li><li><a href="#services">Care guides</a></li><li><a href="#showrooms">Contact</a></li></ul></div>
+      <div><h3>Company</h3><ul><li><a href="#atelier">Atelier</a></li><li><a href="#materials">Sourcing</a></li><li><a href="#services">Trade</a></li><li><a href="#showrooms">Showrooms</a></li></ul></div>
+    </div>
+    <div class="foot__base">
+      <p>© 2026 Furniche</p>
+      <p>Region: Portugal · EUR</p>
+      <p class="muted">Concept website. Products, prices, places and copy are samples.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <header class="drawer__head">
+    <h2 id="drawerTitle">Your bag</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="Close bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <ul class="bag" id="bagList"></ul>
+  <p class="bag__empty" id="bagEmpty">Your bag is empty. The Aura chair is a good place to start.</p>
+  <footer class="drawer__foot">
+    <div class="bag__row"><span>Subtotal</span><strong class="num" id="bagTotal">€0</strong></div>
+    <p class="muted small">White-glove delivery included. Taxes calculated at checkout.</p>
+    <button class="btn btn--wide" data-toast="checkout">Checkout</button>
+  </footer>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
