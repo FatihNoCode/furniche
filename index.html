@@ -7,6 +7,15 @@
 <meta name="description" content="Furniche makes solid wood and upholstered furniture to order, one maker per piece. Walk around the Aura lounge chair.">
 <link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script>
+  // Applied before first paint so a saved theme or light never flashes.
+  try {
+    var t = localStorage.getItem('furniche-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    var l = localStorage.getItem('furniche-light');
+    if (l === 'morning' || l === 'dusk' || l === 'noon') document.documentElement.dataset.light = l;
+  } catch (e) { /* storage unavailable */ }
+</script>
 <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js" } }</script>
 </head>
 <body>
@@ -35,6 +44,7 @@
   </nav>
   <div class="nav__right">
     <a class="nav__visit" href="#showrooms">Book a visit</a>
+    <button class="nav__theme" id="themeBtn" aria-label="Colour theme: follow system" title="Colour theme"></button>
     <button class="nav__bag" id="bagBtn" aria-haspopup="dialog" aria-controls="drawer">Bag <span class="nav__count" id="bagCount">0</span></button>
     <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="mnav">Menu</button>
   </div>
@@ -98,12 +108,16 @@
         <p class="ch__kicker">Dimensions</p>
         <h2>Generous, not oversized.</h2>
         <p>Deep enough to tuck your feet up, compact enough for a reading corner.</p>
+        <div class="units" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="cm" aria-pressed="true">cm</button>
+          <button type="button" data-unit="in" aria-pressed="false">inches</button>
+        </div>
         <dl class="specs">
           <div><dt>Width</dt><dd id="dimW" class="num">78 cm</dd></div>
           <div><dt>Depth</dt><dd id="dimD" class="num">84 cm</dd></div>
           <div><dt>Height</dt><dd id="dimH" class="num">85 cm</dd></div>
           <div><dt>Seat height</dt><dd id="dimS" class="num">42 cm</dd></div>
-          <div><dt>Weight</dt><dd class="num">16 kg</dd></div>
+          <div><dt>Weight</dt><dd id="dimWt" class="num">16 kg</dd></div>
         </dl>
       </article>
 
@@ -129,6 +143,12 @@
       </aside>
 
       <nav class="rail" aria-label="Tour chapters"><ol id="rail"></ol></nav>
+      <div class="light" id="light" role="group" aria-label="Showroom light">
+        <span>Light</span>
+        <button type="button" data-light="morning">Morning</button>
+        <button type="button" data-light="noon" aria-pressed="true">Noon</button>
+        <button type="button" data-light="dusk">Dusk</button>
+      </div>
       <div class="hint" id="hint" aria-hidden="true"><span></span>Scroll to walk around the chair</div>
     </div>
   </section>

@@ -84,6 +84,7 @@ const loader = {
 /* ------------------------------------------------------------------ the 3D stage */
 function initStage(M) {
   const canvas = $('#gl'), pin = $('#pin'), stage = $('#aura');
+  let dirty = true;
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -98,6 +99,13 @@ function initStage(M) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
 
+  // Three showroom moods. The CSS vars for the alcove change alongside them (see style.css).
+  const MOODS = {
+    morning: { key: '#ffe6c4', ki: 2.1, kp: [3.4, 3.2, 2.0], rim: '#d6e4ff', ri: 0.7, env: 0.62, hemi: '#eaf1ff', hi: 0.4 },
+    noon:    { key: '#fff3e4', ki: 2.4, kp: [2.2, 4.4, 2.6], rim: '#ffffff', ri: 0.9, env: 0.55, hemi: '#ffffff', hi: 0.35 },
+    dusk:    { key: '#ffb573', ki: 1.95, kp: [-2.8, 2.0, 2.9], rim: '#8ea6cc', ri: 1.05, env: 0.34, hemi: '#9fb0cc', hi: 0.3 },
+  };
+
   const key = new THREE.DirectionalLight('#fff3e4', 2.4);
   key.position.set(2.2, 4.4, 2.6);
   key.castShadow = true;
@@ -105,7 +113,41 @@ function initStage(M) {
   Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 1, far: 12 });
   key.shadow.bias = -0.0003; key.shadow.normalBias = 0.015; key.shadow.radius = 5;
   const rim = new THREE.DirectionalLight('#ffffff', 0.9); rim.position.set(-3, 2.4, -3.2);
-  scene.add(key, rim, new THREE.HemisphereLight('#ffffff', '#cfc6b8', 0.35));
+  const hemi = new THREE.HemisphereLight('#ffffff', '#cfc6b8', 0.35);
+  scene.add(key, rim, hemi);
+
+  // Moods cross-fade over ~0.8s in the frame loop.
+  const kc = new THREE.Color(), rc = new THREE.Color(), hc = new THREE.Color();
+  let moodFrom = MOODS.noon, moodTo = MOODS.noon, moodT = 1;
+  const applyMood = (t) => {
+    const a = moodFrom, b = moodTo, e = easeIO(clamp(t));
+    key.color.copy(kc.set(a.key)).lerp(new THREE.Color(b.key), e);
+    key.intensity = lerp(a.ki, b.ki, e);
+    key.position.set(...a.kp.map((v, i) => lerp(v, b.kp[i], e)));
+    rim.color.copy(rc.set(a.rim)).lerp(new THREE.Color(b.rim), e);
+    rim.intensity = lerp(a.ri, b.ri, e);
+    hemi.color.copy(hc.set(a.hemi)).lerp(new THREE.Color(b.hemi), e);
+    hemi.intensity = lerp(a.hi, b.hi, e);
+    scene.environmentIntensity = lerp(a.env, b.env, e);
+    dirty = true;
+  };
+  const setMood = (name, instant) => {
+    if (!MOODS[name]) return;
+    moodFrom = moodTo === MOODS[name] ? moodFrom : moodTo;
+    moodTo = MOODS[name];
+    moodT = instant || reduced.matches ? 1 : 0;
+    applyMood(moodT);
+    document.documentElement.dataset.light = name;
+    $$('#light button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.light === name));
+    try { localStorage.setItem('furniche-light', name); } catch { /* storage unavailable */ }
+  };
+  $('#light').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) setMood(b.dataset.light);
+  });
+  let savedMood = 'noon';
+  try { savedMood = localStorage.getItem('furniche-light') || 'noon'; } catch { /* storage unavailable */ }
+  setMood(MOODS[savedMood] ? savedMood : 'noon', true);
 
   // plinth and floor
   const plinthMat = new THREE.MeshStandardMaterial({ roughness: 0.92 });
@@ -123,8 +165,26 @@ function initStage(M) {
   const seatTop = new THREE.Box3().setFromObject(chair.getObjectByName('seat'), true).max.y;
   const cm = (m) => Math.round(m * 100);
   const D = { w: cm(box.max.x - box.min.x), d: cm(box.max.z - box.min.z), h: cm(box.max.y), s: cm(seatTop) };
-  $('#dimW').textContent = `${D.w} cm`; $('#dimD').textContent = `${D.d} cm`;
-  $('#dimH').textContent = `${D.h} cm`; $('#dimS').textContent = `${D.s} cm`;
+
+  // Centimetres or inches, for the specs and the measured drawing alike.
+  let unit = 'cm';
+  try { unit = localStorage.getItem('furniche-unit') === 'in' ? 'in' : 'cm'; } catch { /* storage unavailable */ }
+  const len = (n) => (unit === 'cm' ? `${n} cm` : `${(Math.round((n / 2.54) * 2) / 2).toFixed(1).replace('.0', '')}\u2033`);
+  const writeSpecs = () => {
+    $('#dimW').textContent = len(D.w); $('#dimD').textContent = len(D.d);
+    $('#dimH').textContent = len(D.h); $('#dimS').textContent = len(D.s);
+    $('#dimWt').textContent = unit === 'cm' ? '16 kg' : '35 lb';
+    $$('.units button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.unit === unit));
+  };
+  writeSpecs();
+  $('.units').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.dataset.unit === unit) return;
+    unit = b.dataset.unit;
+    try { localStorage.setItem('furniche-unit', unit); } catch { /* storage unavailable */ }
+    writeSpecs();
+    dirty = true;
+  });
 
   const A = (n) => chair.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   const C0 = new THREE.Vector3(0, 0.4, 0);
@@ -156,13 +216,23 @@ function initStage(M) {
   const rail = $('#rail');
   rail.innerHTML = KEYS.map((k, i) => `<li><button data-goto="${i}" aria-label="Go to ${esc(k.label)}"><span>${esc(k.label)}</span><i></i></button></li>`).join('');
   const railBtns = $$('button', rail);
+  // Arrow keys walk the tour chapter by chapter once the rail has focus.
+  rail.addEventListener('keydown', (e) => {
+    const i = railBtns.indexOf(e.target.closest('button'));
+    if (i < 0) return;
+    const j = { ArrowUp: i - 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowRight: i + 1, Home: 0, End: N - 1 }[e.key];
+    if (j == null) return;
+    e.preventDefault();
+    const n = clamp(j, 0, N - 1);
+    railBtns[n].focus({ preventScroll: true });
+    goto(n);
+  });
   const dimsSvg = $('#dims'), arch = $('#arch'), hint = $('#hint'), navProg = $('#navProgress');
 
   // theme: the plinth takes its colour from CSS
   const probe = document.createElement('i');
   probe.style.cssText = 'position:absolute;width:0;height:0;color:var(--plinth)';
   document.body.append(probe);
-  let dirty = true;
   const syncTheme = () => { plinthMat.color.setStyle(getComputedStyle(probe).color); dirty = true; };
   syncTheme();
   new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
@@ -260,8 +330,8 @@ function initStage(M) {
       seg(P(0, zb), P(0, zH - 0.02), 'ext') + seg(P(top, zb + 0.06), P(top, zH - 0.02), 'ext') +
       seg(P(s, zf - 0.08), P(s, zS + 0.02), 'ext') +
       seg(d1, d2) + ticks(d1, d2) + seg(h1, h2) + ticks(h1, h2) + seg(s1, s2) + ticks(s1, s2) +
-      `<text x="${((d1[0] + d2[0]) / 2).toFixed(1)}" y="${(d1[1] - 12).toFixed(1)}" text-anchor="middle">Depth ${D.d} cm</text>` +
-      vLabel(h1, h2, portrait ? 1 : -1, `Height ${D.h} cm`) + vLabel(s1, s2, 1, `Seat ${D.s} cm`);
+      `<text x="${((d1[0] + d2[0]) / 2).toFixed(1)}" y="${(d1[1] - 12).toFixed(1)}" text-anchor="middle">Depth ${len(D.d)}</text>` +
+      vLabel(h1, h2, portrait ? 1 : -1, `Height ${len(D.h)}`) + vLabel(s1, s2, 1, `Seat ${len(D.s)}`);
   }
 
   let railIdx = -1;
@@ -306,6 +376,7 @@ function initStage(M) {
       if (reduced.matches) cur = Math.round(target);
       else { cur += (target - cur) * (1 - Math.exp(-dt * 4.5)); if (Math.abs(target - cur) < 0.0004) cur = target; }
       if (started && introT < 1) introT = Math.min(1, introT + dt / 2.2);
+      if (moodT < 1) { moodT = Math.min(1, moodT + dt / 0.8); applyMood(moodT); }
       if (!drag && cur < N - 1.35) userYaw *= Math.exp(-dt * 3);
       const p = pose(cur);
       const s = `${p.az.toFixed(3)}|${p.el.toFixed(3)}|${p.r.toFixed(4)}|${p.t.x.toFixed(4)}|${p.t.y.toFixed(4)}|${p.t.z.toFixed(4)}|${p.ox.toFixed(4)}|${p.oy.toFixed(4)}|${W}x${H}`;
@@ -398,7 +469,12 @@ function buildMaterials(C) {
 }
 
 function buildConfigurator(C, M, stage) {
+  // The last finish someone chose is remembered on their own device.
   const state = { fabric: 'ivory', wood: 'walnut' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('furniche-finish') || 'null');
+    if (saved && F.FABRICS[saved.fabric] && F.WOODS[saved.wood]) Object.assign(state, saved);
+  } catch { /* storage unavailable */ }
   const fabricSw = (f) => f.kind === 'boucle'
     ? T.swatch(C.boucleColor, { size: 96, tint: f.hex, blend: 'multiply', scale: 0.6 })
     : T.swatch(f.kind === 'velvet' ? C.velvet : C.leather, { size: 96, tint: f.hex, blend: 'soft-light' });
@@ -417,10 +493,14 @@ function buildConfigurator(C, M, stage) {
     $('#woodName').textContent = w.name + delta(w.price);
     $('#cfgPrice').textContent = eur(price());
   };
+  if (state.fabric !== 'ivory') F.applyFabric(M, M.fabric, state.fabric);
+  if (state.wood !== 'walnut') F.applyWood(M, M.wood, state.wood);
+
   $('.cfg').addEventListener('change', (e) => {
     if (e.target.name === 'fabric') { state.fabric = e.target.value; F.applyFabric(M, M.fabric, state.fabric); }
     if (e.target.name === 'wood') { state.wood = e.target.value; F.applyWood(M, M.wood, state.wood); }
     update();
+    try { localStorage.setItem('furniche-finish', JSON.stringify(state)); } catch { /* storage unavailable */ }
     stage?.invalidate();
   });
   $('#addAura').addEventListener('click', () => bag.add({
@@ -428,6 +508,34 @@ function buildConfigurator(C, M, stage) {
     detail: `${F.FABRICS[state.fabric].name}, ${F.WOODS[state.wood].name.toLowerCase()} frame`,
   }));
   update();
+}
+
+/* Theme: follow the system, or pin light or dark. The plinth colour follows via CSS (see initStage). */
+const THEME_ICONS = {
+  auto: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><path d="M12 7v10a5 5 0 0 0 0-10z" fill="currentColor" stroke="none"/></svg>',
+  light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/></svg>',
+  dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+};
+function bindTheme() {
+  const btn = $('#themeBtn');
+  if (!btn) return;
+  const order = ['auto', 'light', 'dark'];
+  const labels = { auto: 'follow system', light: 'light', dark: 'dark' };
+  let mode = 'auto';
+  try { const v = localStorage.getItem('furniche-theme'); if (order.includes(v)) mode = v; } catch { /* storage unavailable */ }
+  const paint = () => {
+    if (mode === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = mode;
+    btn.innerHTML = THEME_ICONS[mode];
+    btn.setAttribute('aria-label', `Colour theme: ${labels[mode]}`);
+  };
+  paint();
+  btn.addEventListener('click', () => {
+    mode = order[(order.indexOf(mode) + 1) % order.length];
+    try { localStorage.setItem('furniche-theme', mode); } catch { /* storage unavailable */ }
+    paint();
+    toast(`Theme: ${labels[mode]}`);
+  });
 }
 
 function bindChrome(stage) {
@@ -526,6 +634,7 @@ async function boot() {
   if (!stage) document.documentElement.classList.add('no-gl');
   buildConfigurator(C, M, stage);
   bindChrome(stage);
+  bindTheme();
   loader.set(0.85, 'Lighting the showroom');
   await nextFrame();
   stage?.warm();

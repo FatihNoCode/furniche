@@ -25,8 +25,14 @@ Then open http://localhost:8000.
 - **Shop the room**: a rendered living room with clickable hotspots and a room total.
 - **Materials library**, **atelier** story with a 14-week production timeline, services, showrooms,
   newsletter, footer, bag drawer.
+- **Showroom light**: morning, noon and dusk moods that cross-fade the 3D lights and re-tint the alcove.
+- **Theme switch** in the nav: follow the system, or pin light or dark.
+- **Centimetres or inches** on the dimensions chapter, applied to the specs and the measured drawing.
 - Phone layout, dark mode, reduced-motion support (camera snaps between chapters), and a text-only
   fallback when WebGL is unavailable.
+- Remembered on the visitor's own device: bag, chosen finish, light mood, units and theme (localStorage, and
+  the page works without it).
+- The chapter rail takes arrow, Home and End keys once focused.
 
 ## How it's built
 

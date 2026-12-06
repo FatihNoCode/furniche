@@ -409,3 +409,57 @@ h3 { font-size: 17px; font-weight: 550; letter-spacing: -0.01em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+/* ------------------------------------------------- theme switch, light moods, units */
+/* Showroom light: a mood for the alcove. The 3D lights follow in js/main.js. */
+:root[data-light=morning] {
+  --stage: light-dark(#e8e1d4, #1a1715);
+  --stage-hi: light-dark(#fbf5e9, #2b2622);
+  --plinth: light-dark(#f4efe4, #37322c);
+}
+:root[data-light=dusk] {
+  --stage: light-dark(#ddd2c6, #15130f);
+  --stage-hi: light-dark(#f6ead8, #2a2119);
+  --plinth: light-dark(#f0e4d4, #342b22);
+}
+.stage__pin { transition: background-color .9s var(--ease); }
+
+.light {
+  position: absolute; left: clamp(20px, 4vw, 40px); bottom: 26px; z-index: 3;
+  display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 14px;
+  border-radius: 999px; font-size: 13px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.light > span { color: var(--muted); margin-right: 6px; }
+.light button {
+  min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  background: none; color: var(--muted); font-size: 13px;
+  transition: background-color .3s, color .3s;
+}
+.light button:hover { color: var(--ink); }
+.light button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+.nav__theme {
+  width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 999px; background: none; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s, transform .4s var(--ease);
+}
+.nav__theme:hover { box-shadow: inset 0 0 0 1px var(--ink); transform: rotate(-12deg); }
+.nav__theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.units { display: inline-flex; gap: 2px; margin-top: 22px; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
+.units button {
+  min-height: 28px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: none; color: var(--muted); font-size: 13px; transition: background-color .3s, color .3s;
+}
+.units button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+@media (max-width: 860px) {
+  /* On a phone the chapter copy sits at the bottom, so the light moves up under the nav. */
+  .light { left: 50%; transform: translateX(-50%); top: calc(var(--nav-h) + 6px); bottom: auto; padding-left: 10px; font-size: 12px; }
+  .light > span { display: none; }
+  .light button { padding: 0 10px; font-size: 12px; }
+}
+.no-gl .light { display: none; }
